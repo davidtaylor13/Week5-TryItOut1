@@ -34,6 +34,7 @@ These rules must be applied in the correct order.
 
 #include <iostream>
 #include <string>
+#include <sstream>
 
 using namespace std;
 
@@ -41,20 +42,39 @@ using namespace std;
 // Enum for flight status
 // =====================
 
+enum Status
+{
+    ON_TIME,
+    DELAYED,
+    BOARDING,
+    DEPARTED,
+    CANCELLED
+};
 
 // =====================
 // Struct for flight data
 // =====================
+
+struct Flight
+{
+    string flightNumber;
+    string destination;
+    int scheduledDeparture;
+    int currentTime;
+    int delayMinutes;
+    bool isCancelled;
+    Status status;
+};
 
 
 // =====================
 // Function prototypes
 // =====================
 // ** Please add the proper parameters **
-int militaryToMinutes();
-void updateFlightStatus();
-string statusToString();
-void displayFlight();
+int militaryToMinutes(int militaryTime); //minutes since midnight
+void updateFlightStatus(Flight &flightNum);
+string statusToString(Flight flightNum);
+void displayFlight(Flight flightNum);
 
 // =====================
 // Main
@@ -126,4 +146,70 @@ int main() {
     displayFlight(flight5);
 
     return 0;
+}
+
+int militaryToMinutes(int militaryTime)
+{
+    int extraMinutes = militaryTime % 100;
+    militaryTime -= extraMinutes;
+    return (militaryTime * 6 / 10) + extraMinutes;
+}
+
+void updateFlightStatus(Flight &flightNum)
+{
+    if (flightNum.isCancelled)
+    {
+        flightNum.status = CANCELLED;
+    }
+    else if (flightNum.scheduledDeparture <= flightNum.currentTime)
+    {
+        flightNum.status = DEPARTED;
+    }
+    else if (flightNum.scheduledDeparture > flightNum.currentTime && flightNum.delayMinutes > 0)
+    {
+        flightNum.status = DELAYED;
+    }
+    else if (flightNum.scheduledDeparture - flightNum.currentTime <= 30)
+    {
+        flightNum.status = BOARDING;
+    }
+    else
+    {
+        flightNum.status = ON_TIME;
+    }
+}
+
+string statusToString(Flight flightNum)
+{
+    string status = "";
+    switch (flightNum.status)
+    {
+    case 1:
+        status = "DELAYED";
+        break;
+    case 2:
+        status = "BOARDING";
+        break;
+    case 3:
+        status = "DEPARTED";
+        break;
+    case 4:
+        status = "CANCELLED";
+        break;
+    default:
+        status = "ON TIME";
+    }
+
+    stringstream ss;
+    ss << "Flight Number: " << flightNum.flightNumber << endl
+        << "Destination: " << flightNum.destination << endl
+        << "Scheduled Departure: " << flightNum.scheduledDeparture << endl
+        << "Flight Delay: " << flightNum.delayMinutes << " minutes" << endl
+        << "Flight Status: " << status << endl;
+    return ss.str();
+}
+
+void displayFlight(Flight flightNum)
+{
+    cout << statusToString(flightNum);
 }
